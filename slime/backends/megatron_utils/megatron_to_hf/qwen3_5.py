@@ -167,6 +167,9 @@ def convert_qwen3_5_to_hf(args, name, param):
             return [(f"{prefix}.self_attn.q_norm.weight", param)]
         elif rest == "self_attention.k_layernorm.weight":
             return [(f"{prefix}.self_attn.k_norm.weight", param)]
+        elif rest in ["self_attention.linear_attn.norm.weight", "self_attention.out_norm.weight"]:
+            hf_param = param + 1 if getattr(args, "apply_layernorm_1p", False) else param
+            return [(f"{prefix}.linear_attn.norm.weight", hf_param)]
         elif rest.startswith("self_attention.") and rest[len("self_attention.") :] in [
             "input_layernorm.weight",
             # linear attn (Qwen3.5 uses separate in_proj_b/in_proj_a)
@@ -177,7 +180,6 @@ def convert_qwen3_5_to_hf(args, name, param):
             "linear_attn.in_proj_b.weight",
             "linear_attn.in_proj_qkv.weight",
             "linear_attn.in_proj_z.weight",
-            "linear_attn.norm.weight",
             "linear_attn.out_proj.weight",
             # gated attn (full attention layers)
             "self_attn.k_norm.weight",
